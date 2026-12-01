@@ -1,97 +1,141 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+<div align="center">
+  <img src="src/assets/app_icon.png" alt="BabyRecovery Logo" width="110" height="110" />
 
-# Getting Started
+  <h1>BabyRecovery</h1>
+  <p><strong>Ultra-Lightweight, 100% Offline Android Device Backup & Recovery Utility</strong></p>
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+  <p>
+    <img src="https://img.shields.io/badge/Platform-Android%2010%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10+" />
+    <img src="https://img.shields.io/badge/React%20Native-CLI-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React Native CLI" />
+    <img src="https://img.shields.io/badge/Native%20Engine-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
+    <img src="https://img.shields.io/badge/Encryption-AES--256--CTR%20%2B%20HMAC-C4002B?style=flat-square" alt="AES-256" />
+    <img src="https://img.shields.io/badge/Language-English%20%7C%20বাংলা-111827?style=flat-square" alt="Bilingual" />
+  </p>
+</div>
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Overview
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+**BabyRecovery** is an offline-first Android backup and cross-device recovery tool built with **React Native CLI** and a **zero-dependency native Kotlin engine**. Designed to stay ultra-lightweight without bloated libraries, it lets you safely back up your device data to **Internal Storage**, **SD Cards**, or **multiple USB OTG drives**, verify archive integrity with **SHA-256**, protect backups with **AES-256 encryption**, and restore seamlessly onto any new Android device.
 
-```sh
-# Using npm
-npm start
+---
 
-# OR using Yarn
-yarn start
+## Key Features
+
+### Complete Backup Scope
+
+- **Contacts & Call Logs:** Structured JSON export with duplicate-prevention during restore.
+- **SMS Messages:** Full message backup and restore with temporary **Default SMS App** role handling.
+- **Installed Apps (APK & Split APKs):** Extracts both single `.apk` and modern multi-split `.apks` bundles, restored via Android's native `PackageInstaller` Session API.
+- **Media, Audio & Documents:** Photos, videos, music, call recordings, and PDF/Office documents with MediaStore gallery integration.
+
+### Smart Packaging & Storage
+
+- **3 Packaging Modes:**
+  - **Raw Folder:** Direct uncompressed folder copy (supports Internal Storage & SAF external drives).
+  - **Smart ZIP:** Compresses text/JSON (`DEFLATED`) while storing already-compressed media and APKs (`STORED`) for maximum speed.
+  - **Max ZIP:** Full archive compression for minimal storage footprint.
+- **Multi-Drive Detection:** Real-time detection of Internal Storage, microSD cards, and multiple connected USB OTG drives via Storage Access Framework (SAF).
+- **FAT32 4GB Auto-Split:** Automatically splits archives exceeding 3.5 GB into `.part001`, `.part002` chunks and reassembles them transparently during restore.
+- **Incremental (Delta) Backup:** Tracks unchanged media and documents across runs to save up to 80% time and space.
+- **Pre-Flight Space Check:** Validates available target storage with a 15% safety buffer before starting.
+
+### Security, Reliability & Transfer
+
+- **AES-256-CTR + HMAC-SHA256 Encryption:** Streaming encryption (`PBKDF2WithHmacSHA256`, 100k iterations) producing `.brbak` archives with an unencrypted metadata header for instant preview before unlock.
+- **Cross-Device Manifest & SHA-256 Verification:** Back up on one brand (e.g., Vivo) and restore on another (e.g., Oppo/Samsung) with built-in checksum verification.
+- **Direct Wi-Fi P2P Transfer:** Built-in zero-dependency local HTTP server & client for cable-free, high-speed phone-to-phone backup transfers over Wi-Fi or Hotspot.
+- **Background Foreground Service:** Runs large backups, restores, and transfers reliably with WakeLock and live notification progress bars.
+- **Backup Manager:** Verify SHA-256 integrity, share archives, send via Wi-Fi, or delete backups (including split parts) directly from storage.
+
+### Minimalist UI/UX
+
+- Super-rounded Material 3 / Bento card interface built with pure `StyleSheet` and inline SVG icons (zero icon-font or CSS-framework overhead).
+- Instant **Light & Dark** theme switching and **Bangla (বাংলা) / English** bilingual support.
+- Custom rounded alert dialogs and bottom action sheets.
+
+---
+
+## Tech Stack
+
+| Layer                  | Technology                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **UI & State**         | React Native CLI, TypeScript, Pure `StyleSheet`, `react-native-svg`, `AsyncStorage`                               |
+| **Native Engine**      | Kotlin, Android SDK (`ContentResolver`, `MediaStore`, `StorageManager`, `SAF`, `PackageInstaller`, `RoleManager`) |
+| **Security**           | `javax.crypto` (AES-256-CTR, HMAC-SHA256, PBKDF2), `java.security.MessageDigest` (SHA-256)                        |
+| **Networking**         | `java.net.ServerSocket` & `HttpURLConnection` (Local LAN/Hotspot HTTP P2P)                                        |
+| **Build Optimization** | Gradle R8 Code Shrinking, Resource Shrinking, `arm64-v8a` ABI Split                                               |
+
+---
+
+## Project Architecture
+
+```text
+BabyRecovery/
+├── src/
+│   ├── assets/                 # App icon assets
+│   ├── components/             # SuperCard, TopBar, ProgressRing, AlertProvider, Inline SVG Icons
+│   ├── i18n/                   # Zero-dependency Bangla & English localization
+│   ├── native/                 # BackupBridge.ts (Type-safe bridge + event listeners)
+│   ├── navigation/             # Lightweight custom state router
+│   ├── screens/                # Home, Backup, Restore, Progress, Transfer screens
+│   ├── theme/                  # Light & Dark design tokens
+│   ├── types/                  # TypeScript interfaces for manifests, volumes & progress
+│   └── utils/                  # Byte & ETA formatters
+└── android/app/src/main/java/com/babyrecovery/engine/
+    ├── StorageModule.kt            # Multi-drive detection, SAF pickers, category scanner & space check
+    ├── BackupModule.kt             # Streaming backup pipeline (Contacts, SMS, Calls, APKS, Media, Audio, Docs)
+    ├── RestoreModule.kt            # Selective restore, decryption & PackageInstaller bridge
+    ├── BackupManagerModule.kt      # Delete (with split parts), Share & SHA-256 Verify
+    ├── WifiTransferModule.kt       # Local HTTP server & peer downloader
+    ├── CryptoEngine.kt             # Streaming AES-256-CTR + HMAC-SHA256 (.brbak)
+    ├── SplitArchiveEngine.kt       # Byte-level ZIP progress, FAT32 3.5GB auto-split & SAF Raw copy
+    ├── DeltaIndexEngine.kt         # Incremental backup fingerprint index
+    ├── ApkInstallerEngine.kt       # Split APK (.apks) extractor & PackageInstaller session manager
+    ├── SmsRestoreHelper.kt         # Default SMS App role handler & duplicate-safe SMS writer
+    ├── BackupForegroundService.kt  # DataSync Foreground Service, WakeLock & progress notification
+    └── BabyRecoveryPackage.kt      # Native module package registration
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Getting Started
 
-### Android
+### Prerequisites
 
-```sh
-# Using npm
-npm run android
+- Node.js 18+
+- JDK 17+
+- Android SDK (API 34/35) & ADB
 
-# OR using Yarn
-yarn android
+### Installation & Development Run
+
+```bash
+git clone [https://github.com/islamjahiduljihad/baby-recovery.git](https://github.com/islamjahiduljihad/baby-recovery.git)
+cd baby-recovery
+npm install
+npx react-native run-android
 ```
 
-### iOS
+### Build Optimized Release APK
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+cd android
+./gradlew assembleRelease
 ```
 
-Then, and every time you update your native dependencies, run:
+The optimized `arm64-v8a` APK will be generated at:
+`android/app/build/outputs/apk/release/app-arm64-v8a-release.apk`
 
-```sh
-bundle exec pod install
-```
+---
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Privacy & Permissions
 
-```sh
-# Using npm
-npm run ios
+**BabyRecovery operates 100% offline.** No contacts, messages, media, or analytics are ever uploaded to external servers. All requested Android permissions (`Contacts`, `SMS`, `Call Logs`, `Media`, `All Files Access`, `Install Packages`) are used strictly on-device for user-initiated backup and restore operations.
 
-# OR using Yarn
-yarn ios
-```
+---
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Author
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+**Jahidul Islam Jihad**  
+GitHub: [@islamjahiduljihad](https://github.com/islamjahiduljihad)
