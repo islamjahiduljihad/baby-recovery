@@ -87,3 +87,4 @@ android/keystore.properties
 *.apk
 *.aab
 .env
+Notes.txt

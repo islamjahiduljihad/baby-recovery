@@ -9,6 +9,7 @@
 
 # Add any project specific keep options here:
 
+-dontobfuscate
 -keep class com.babyrecovery.engine.** { *; }
 -keepclassmembers class * {
     @com.facebook.react.bridge.ReactMethod <methods>;

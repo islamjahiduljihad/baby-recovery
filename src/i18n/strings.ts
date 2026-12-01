@@ -2,12 +2,12 @@ export type LangCode = 'bn' | 'en';
 
 export const strings = {
   bn: {
-    appName: 'BabyRecovery',
+    appName: 'বেবি রিকভারি',
     tagline: 'অফলাইন ডিভাইস ব্যাকআপ ও রিকভারি',
     storageTitle: 'স্টোরেজ ড্রাইভ',
     freeSpace: 'খালি',
     lastBackup: 'শেষ ব্যাকআপ',
-    noBackupYet: 'এখনো কোনো ব্যাকআপ তৈরি হয়নি',
+    noBackupYet: 'এখনো কোনো ব্যাকআপ তৈরি হয়নি',
     backupTitle: 'ব্যাকআপ নিন',
     backupDesc: 'কন্টাক্ট, SMS, অ্যাপ, ছবি ও অডিও সংরক্ষণ করুন',
     restoreTitle: 'রিস্টোর করুন',
@@ -50,7 +50,7 @@ export const strings = {
     sendWifi: 'Wi-Fi দিয়ে পাঠান',
   },
   en: {
-    appName: 'BabyRecovery',
+    appName: 'Baby Recovery',
     tagline: 'Offline Device Backup & Recovery',
     storageTitle: 'Storage Drives',
     freeSpace: 'free',
